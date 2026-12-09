@@ -15,17 +15,17 @@ après un canary 90/10.
 
 | Run | Requêtes | RPS | P50 (ms) | P95 (ms) | P99 (ms) | Erreurs (%) |
 |---|---|---|---|---|---|---|
-| run_100 | 46160 | 404.2 | 20 | 160 | 390 | 0.00 |
+| run_100 | 28727 | 248.5 | 94 | 620 | 1300 | 0.01 |
 | run_500 | 81070 | 453.3 | 830 | 1300 | 1700 | 0.01 |
 | run_1000 | 79787 | 447.2 | 1800 | 3400 | 9400 | 0.03 |
 
-Point de saturation : le débit plafonne autour de 450 RPS dès 500 utilisateurs (404, puis 453,
-puis 447 RPS) alors que la charge double puis quintuple. Le P99 passe de 390 ms à 1700 ms (500
-utilisateurs) puis 9400 ms (1000 utilisateurs) : les requêtes attendent dans une file. Les
-erreurs sont toutes des 502 (1, 9 et 23), moins de 0,03 %. Au run 100, le P99 (390 ms) dépasse
-les < 100 ms attendus par l'énoncé.
+Point de saturation : le débit passe de 248 RPS (100 utilisateurs) à 453 RPS (500 utilisateurs),
+puis reste à 447 RPS à 1000 utilisateurs. Il plafonne donc autour de 450 RPS dès 500 utilisateurs,
+alors que la charge double puis quintuple. Le P99 passe de 1300 ms (100 utilisateurs) à 1700 ms
+(500) puis 9400 ms (1000) : les requêtes attendent dans une file. Les erreurs sont toutes des 502
+(4, 9 et 23), moins de 0,03 %. Aucun des trois runs n'atteint le P99 < 100 ms attendu par l'énoncé.
 
-Origine des mesures : ces trois runs Locust ont été faits sur mon ancien projet individuel, avant la reprise du Lab 5 sur l'image de Nour (FastAPI + ONNX Runtime, 399 Mo, modèle v11). Les routes et la taille de l'image sont les mêmes, donc les ordres de grandeur restent valables, mais les runs n'ont pas été relancés sur la nouvelle image (disque limité à environ 4 Go libres).
+Origine des mesures : run_100 a été refait le 9 décembre sur l'image de Nour (scoring-api 2.0.0, FastAPI + ONNX Runtime, 399 Mo, modèle v11), via l'IP du nœud worker (172.18.0.4:30080). Il est moins bon que le run initial de mon ancien projet individuel (404 RPS, P99 390 ms) ; la cause n'est pas identifiée (hypothèse : VM plus chargée, avec peu de mémoire et de disque libres). run_500 et run_1000 viennent encore de l'ancien projet (même taille d'image, mêmes routes) et n'ont pas été relancés : mémoire disponible d'environ 3 Go et disque presque plein.
 
 Le composant qui sature n'est pas identifié. Hypothèse, non prouvée : le port-forward `kubectl`
 (un seul tunnel), Locust ou les 4 CPU de la VM, partagés entre Locust, le cluster et le
@@ -35,7 +35,7 @@ tunnel. Aucune mesure ne permet de trancher entre ces trois pistes.
 
 | Run | Pods (max observé) | CPU moyen par pod | Temps pour atteindre ce nombre de pods |
 |---|---|---|---|
-| run_100 | 4 (compté juste après le run) | non mesuré | non mesuré |
+| run_100 | non mesuré (run refait sans surveillance) | non mesuré | non mesuré |
 | run_500 | 4 (compté en fin de run, maximum non mesuré) | non mesuré | non mesuré |
 | run_1000 | non mesuré | non mesuré | non mesuré |
 
@@ -52,6 +52,7 @@ délai avant 0 pod n'a pas été chronométré · démarrage à froid : 9,26 s (
   requêtes de contrôle après la promotion ont toutes répondu 2.0.0. Limite : la décision est
   manuelle et sans surveillance automatique des erreurs ni de la latence. Le YAML dans Git
   (`canaryTrafficPercent: 10`) ne reflète plus l'état du cluster (100).
+- Origine : le split 178 / 22, le démarrage à froid (9,26 s) et le comptage de pods viennent de mes mesures sur l'ancien projet individuel. Le canary a été rejoué sur l'image de Nour (révision 00002 à 100 %, /version = 2.0.0), mais ces chiffres n'ont pas été remesurés.
 
 ## 5. Points d'amélioration
 
