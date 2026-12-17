@@ -1,0 +1,8 @@
+2026-12-17 12:36:23 +0100 | gitops(prod): promote 100% 2.1.82
+2026-12-17 12:34:32 +0100 | gitops(prod): canary 10% 2.1.82
+2026-12-17 12:31:35 +0100 | gitops(staging): localhost:5001/scoring-api:2.1.82 [62f9f9a]
+2026-12-17 12:31:28 +0100 | ct: scoring-model v15 (run KFP c849a545, drift_share=0.15)
+2026-12-17 11:46:45 +0100 | gitops(prod): promote 100% 2.1.78
+2026-12-17 11:40:44 +0100 | gitops(prod): canary 10% 2.1.78
+2026-12-17 11:40:16 +0100 | gitops(staging): localhost:5001/scoring-api:2.1.78 [e2364af]
+2026-12-17 11:40:14 +0100 | Lab 6: modèle ré-entraîné

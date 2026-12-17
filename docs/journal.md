@@ -35,3 +35,11 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Prochaine étape :**
 
 -->
+
+## S6 — 2026-12-17 — Lab 6 : CI/CD/CT
+
+- **Pilote / copilote :** Nour / Ghofrane
+- **Fait :** tests, CI, manifests Kustomize, Argo CD installé, webhook de dérive et pipeline CT (run KFP réussi, `@champion` v12).
+- **Bloqué / appris :** webhook sans jeton valide refusé (401) ; `git push` sans branche refusé.
+- **Terminé :** Argo CD, mission, canary et démo automatique en CI locale (`check-m6` 17/17, 1 SKIP).
+- **Prochaine étape :** PR, relecture et run de la CI GitHub.

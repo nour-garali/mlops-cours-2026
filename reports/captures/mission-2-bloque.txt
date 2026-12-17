@@ -1,0 +1,18 @@
+.....................................F                                   [100%]
+=================================== FAILURES ===================================
+_________________ test_seuil_versionne_coherent_avec_les_couts _________________
+
+contract = DatasetConfig(name='german-credit', raw_path='data/raw/dataset.csv', target='credit_risk', positive_class='bad', numer...c='roc_auc', promotion_threshold=0.7, cost_false_negative=5.0, cost_false_positive=1.0, test_size=0.2, random_state=42)
+
+    def test_seuil_versionne_coherent_avec_les_couts(contract):
+        """Un faux négatif coûte plus cher qu'un faux positif : le seuil servi reste borné."""
+        path = ROOT / "packaging" / "model" / "metadata.json"
+        threshold = json.loads(path.read_text())["threshold"]
+>       assert contract.cost_threshold() - 1e-3 <= threshold <= 0.5, f"seuil suspect : {threshold}"
+E       AssertionError: seuil suspect : 0.9
+E       assert 0.9 <= 0.5
+
+tests/test_serve.py:81: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_serve.py::test_seuil_versionne_coherent_avec_les_couts - As...
+1 failed, 37 passed in 9.70s

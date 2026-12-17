@@ -64,7 +64,9 @@ def execute(module: str, args, workdir: Path, env: dict | None = None) -> None:
     run_env["DATASET_CONFIG"] = str(config)
     cmd = [sys.executable, "-m", safe_module(module), *map(safe_arg, args)]
     print("+", " ".join(cmd), flush=True)
-    subprocess.run(cmd, cwd=workdir, env=run_env, check=True)  # NOSONAR : module et arguments validés
+    subprocess.run(
+        cmd, cwd=workdir, env=run_env, check=True
+    )  # NOSONAR : module et arguments validés
 
 
 def run_stage(module: str, args=(), inputs=None, outputs=None, env=None) -> None:

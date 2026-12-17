@@ -1,0 +1,7 @@
+NAME              SYNC STATUS   HEALTH STATUS
+scoring-prod      Synced        Healthy
+scoring-staging   Synced        Healthy
+
+NAMESPACE         NAME            URL                                                          READY   PREV   LATEST   PREVROLLEDOUTREVISION   LATESTREADYREVISION             AGE
+scoring-staging   scoring-model   http://scoring-model-predictor.scoring-staging.example.com   True           100                              scoring-model-predictor-00003   112m
+scoring           scoring-model   http://scoring-model-predictor.scoring.example.com           True           100                              scoring-model-predictor-00005   12h

@@ -1,0 +1,5 @@
+NAME                STATUS      AGE   MESSAGE
+ct-pipeline-chtg7   Succeeded   49m   
+ct-pipeline-n6l6x   Succeeded   18m   
+ct-pipeline-n884g   Failed      55m   
+ct-pipeline-qlv5f   Succeeded   37m
