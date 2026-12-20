@@ -9,7 +9,7 @@ resources:
   - ../../base
 images:
   - name: scoring-api
-    newName: localhost:5001/scoring-api
-    newTag: "2.1.82"
+    newName: ghcr.io/nour-garali/mlops-cours-2026/scoring-api
+    newTag: "2.1.2"
 patches:
   - path: canary.yaml
