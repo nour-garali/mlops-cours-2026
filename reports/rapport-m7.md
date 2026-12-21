@@ -44,16 +44,18 @@ ScoringPositiveRateShift est resté inactif (écart proche du seuil de 10 points
 Ré-entraînement non exécuté : Kubeflow Pipelines n'était pas déployé.
 
 ## 5. Analyse du canary
-Non concluante. Le script monitoring/canary_analysis.py, lancé le 21/12/2026, répond « Pas de
-canary en cours : une seule révision sert le trafic » (code retour 2, attendre) et ne produit
-pas de rapport dans reports/m7/. Un canary n'aurait de toute façon pas pu être déployé :
-aucune application Argo CD n'est définie sur le cluster.
+Exercice manuel : synchronisation Argo CD de scoring-prod suspendue puis rétablie. La révision
+canary utilise la même image 2.1.5, avec une variable de test (CANARY_TEST), à 10 % du trafic.
+Stable 00011 : 3042 requêtes ; canary 00012 : 332 requêtes. Erreurs 5xx : 0 % des deux côtés.
+P95 : 4,8 ms des deux côtés. PSI des scores : 0,099. Refus : 55,6 % (canary) contre 59,1 %.
+Décision : CONTINUE (tous les contrôles PASS). Promotion non appliquée.
+Détail : reports/m7/canary-analysis.md.
 
 ## 6. Améliorations
 Ajuster les fenêtres de burn rate, automatiser le ré-entraînement, intégrer les labels réels
 retardés, créer des dashboards par équipe.
 
 ## 7. Limites
-make check-m7 : 13/15. Le contrôle du dashboard utilise la commande test, absente de l'image
-Grafana, alors que scoring-overview est bien chargé (capture jointe). Le rapport de canary est
-absent pour la raison de la section 5.
+Ré-entraînement non exécuté (Kubeflow Pipelines non déployé). Canary réalisé à la main et non
+par GitOps. Image Grafana changée à la main (13.2.3 au lieu de la variante distroless) pour que
+le contrôle du dashboard puisse s'exécuter. make check-m7 : 15/15.
