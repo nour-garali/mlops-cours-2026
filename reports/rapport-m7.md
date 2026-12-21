@@ -1,42 +1,61 @@
-# Rapport — Lab 7 : monitoring du modèle de scoring
-
-> Copiez ce fichier dans `reports/rapport-m7.md` et remplacez chaque `TODO`.
-> `make check-m7` refuse le rapport tant qu'il reste un `TODO`.
+# Rapport Lab 7 : observabilité
 
 ## 1. Architecture déployée
-
-TODO : schéma (texte ou ASCII) des composants et des flux : API instrumentée (révisions
-Knative), PodMonitor, Prometheus, Alertmanager → Slack, Grafana, Alloy → Loki, CronJob de
-drift → Pushgateway, webhook de ré-entraînement (Lab 6), Argo CD.
+API de scoring (KServe) -> Prometheus (PodMonitor) -> Grafana et Alertmanager -> webhook.site.
+Logs : Alloy -> Loki. Drift : CronJob Evidently (15 min) lit Loki et la référence DVC sur S3,
+publie dans le Pushgateway et dépose un rapport HTML sur S3.
 
 ## 2. Instrumentation et dashboard
+Dashboard scoring-overview. En charge normale : 100 % de succès, latence P99 sous 25 ms,
+environ 58 % de refus. Pendant le drift : environ 68 % de refus, 2 variables en dérive.
 
-TODO : les métriques exposées par l'API (nom, type, labels, question à laquelle elle
-répond) ; deux captures du dashboard `scoring-overview` : trafic normal, puis pendant le drift.
+| Métrique | Type | Labels | Question à laquelle elle répond |
+|---|---|---|---|
+| http_requests_total | counter | isvc, handler, code | Quelle part des requêtes /predict échoue en 5xx ? |
+| ml_inference_latency_seconds | histogram | isvc | Le P95 de latence respecte-t-il le SLO de 200 ms ? |
+| ml_predictions_total | counter | isvc, outcome | Quel est le taux de décisions positives (refus) ? |
+| ml_drift_score | gauge | model, feature | Quel est le PSI de chaque variable ? |
+| ml_drift_detected | gauge | model, feature | La variable dépasse-t-elle le seuil de 0,25 ? |
+| ml_drift_share | gauge | model | Quelle part des variables est en dérive ? |
 
 ## 3. Alertes
-
 | Alerte | Condition (PromQL) | Sévérité | Runbook |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| ScoringHighLatency | scoring:latency_p95:5m > 0.2, pendant 5 min | warning | monitoring/runbooks.md#scoringhighlatency |
+| ScoringErrorBudgetBurn | ratio d'erreurs 5xx > 14,4 x 0,005 sur 1 h et 5 min, ou > 6 x 0,005 sur 6 h et 30 min | critical | monitoring/runbooks.md#scoringerrorbudgetburn |
+| ScoringDataDrift | ml_drift_detected == 1, pendant 5 min (PSI > 0,25) | warning | monitoring/runbooks.md#scoringdatadrift |
+| ScoringPositiveRateShift | écart absolu entre le taux de refus sur 5 min et sur 6 h > 0,10, avec trafic > 0,1 req/s | warning | monitoring/runbooks.md#scoringpositiverateshift |
+| ScoringNoReplicaAvailable | somme des replicas disponibles < 1, pendant 2 min | critical | monitoring/runbooks.md#scoringnoreplicaavailable |
+| ScoringDriftJobStale | time() - push_time_seconds du job scoring-drift > 2700 s | warning | monitoring/runbooks.md#scoringdriftjobstale |
 
-TODO : pourquoi une alerte de burn rate plutôt qu'un seuil brut sur le taux d'erreur ?
+Pourquoi une alerte de burn rate plutôt qu'un seuil brut sur le taux d'erreur ? Un seuil brut
+se déclenche sur un pic bref et sans conséquence, ou reste silencieux face à une fuite lente qui
+consomme tout le budget d'erreur. Le burn rate mesure la vitesse à laquelle le budget (0,5 %
+pour un SLO de 99,5 %) est consommé, sur deux fenêtres : une longue pour confirmer que le
+problème est durable, une courte pour confirmer qu'il dure encore. Il réagit vite aux pannes
+graves (14,4 fois trop vite sur 1 h) et détecte aussi les dégradations lentes (6 fois sur 6 h).
 
-## 4. Démo drift → alerte → ré-entraînement
-
-| Horodatage | Événement |
-|---|---|
-| TODO | début du trafic dérivé |
-| TODO | job de drift : variables en dérive, PSI |
-| TODO | alerte ScoringDataDrift Firing, notification reçue |
-| TODO | webhook CT : run KFP lancé (identifiant) |
+## 4. Démo drift (21/12/2026)
+Avant : 0/20 variables en dérive.
+Pendant : âge x0,6 et montant x2,5 ; 22 858 demandes, 0 erreur.
+18:08 : age PSI 0,884 et credit_amount PSI 0,333, soit 2/20.
+18:14:44 : notification ScoringDataDrift reçue.
+ScoringPositiveRateShift est resté inactif (écart proche du seuil de 10 points).
+Ré-entraînement non exécuté : Kubeflow Pipelines n'était pas déployé.
 
 ## 5. Analyse du canary
+Exercice manuel : synchronisation Argo CD de scoring-prod suspendue puis rétablie. La révision
+canary utilise la même image 2.1.5, avec une variable de test (CANARY_TEST), à 10 % du trafic.
+Stable 00011 : 3042 requêtes ; canary 00012 : 332 requêtes. Erreurs 5xx : 0 % des deux côtés.
+P95 : 4,8 ms des deux côtés. PSI des scores : 0,099. Refus : 55,6 % (canary) contre 59,1 %.
+Décision : CONTINUE (tous les contrôles PASS). Promotion non appliquée.
+Détail : reports/m7/canary-analysis.md.
 
-TODO : révisions comparées, garde-fous (tableau de `reports/m7/canary-analysis.md`),
-décision, commande appliquée, état final (`kubectl get isvc scoring-model -n scoring`).
+## 6. Améliorations
+Ajuster les fenêtres de burn rate, automatiser le ré-entraînement, intégrer les labels réels
+retardés, créer des dashboards par équipe.
 
-## 6. Améliorations à prévoir
-
-TODO : au moins trois pistes (fenêtres de burn rate, ré-entraînement automatique, labels réels
-retardés, dashboards par équipe, rétention des journaux, etc.).
+## 7. Limites
+Ré-entraînement non exécuté (Kubeflow Pipelines non déployé). Canary réalisé à la main et non
+par GitOps. Image Grafana changée à la main (13.2.3 au lieu de la variante distroless) pour que
+le contrôle du dashboard puisse s'exécuter. make check-m7 : 15/15.
