@@ -71,6 +71,7 @@ Ajuster les fenêtres de burn rate, automatiser le ré-entraînement, intégrer 
 retardés, créer des dashboards par équipe.
 
 ## 7. Limites
-Le staging et packaging/model contiennent encore la v17, refusée en production. La production
-sert le modèle v15 alors que @champion est la v16. Image Grafana changée à la main (13.2.3 au
-lieu de la variante distroless).
+Après le rollback, le commit du modèle v17 (5b646ed) a été annulé (73e5578) : le staging sert
+l'image 2.1.7 avec le modèle v15, comme la production (2.1.5). Dans MLflow, @champion reste la
+v16. Image Grafana changée à la main (13.2.3 au lieu de la variante distroless).
+make check-m7 : 15/15.
