@@ -18,6 +18,10 @@ environ 58 % de refus. Pendant le drift : environ 68 % de refus, 2 variables en 
 | ml_drift_detected | gauge | model, feature | La variable dépasse-t-elle le seuil de 0,25 ? |
 | ml_drift_share | gauge | model | Quelle part des variables est en dérive ? |
 
+![Dashboard en trafic normal](m7/dashboard-normal.png)
+
+![Dashboard pendant le drift](m7/dashboard-drift.png)
+
 ## 3. Alertes
 | Alerte | Condition (PromQL) | Sévérité | Runbook |
 |---|---|---|---|

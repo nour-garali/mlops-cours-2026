@@ -49,5 +49,5 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Pilote / copilote :** Ghofrane / Nour (relecture)
 - **Fait :** alertes, drift (2/20), canary (CONTINUE), check-m7 15/15.
 - **Bloqué / appris :** Argo CD annulait le canary manuel ; Grafana distroless sans la commande test.
-- **Non fait :** ré-entraînement (Kubeflow Pipelines non déployé).
+- **Ensuite :** ré-entraînement réussi (champion v17, non déployé).
 - **Prochaine étape :** relecture de la PR.
