@@ -43,3 +43,11 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Bloqué / appris :** webhook sans jeton valide refusé (401) ; `git push` sans branche refusé.
 - **Terminé :** Argo CD, mission, canary et démo automatique en CI locale (`check-m6` 17/17, 1 SKIP).
 - **Prochaine étape :** PR, relecture et run de la CI GitHub.
+
+## S7 — 2026-12-21 — Lab 7 : monitoring
+
+- **Pilote / copilote :** Ghofrane / Nour (relecture)
+- **Fait :** alertes, drift (2/20), canary (CONTINUE), check-m7 15/15.
+- **Bloqué / appris :** Argo CD annulait le canary manuel ; Grafana distroless sans la commande test.
+- **Non fait :** ré-entraînement (Kubeflow Pipelines non déployé).
+- **Prochaine étape :** relecture de la PR.
