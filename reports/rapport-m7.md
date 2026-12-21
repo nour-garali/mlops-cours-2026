@@ -18,6 +18,10 @@ environ 58 % de refus. Pendant le drift : environ 68 % de refus, 2 variables en 
 | ml_drift_detected | gauge | model, feature | La variable dépasse-t-elle le seuil de 0,25 ? |
 | ml_drift_share | gauge | model | Quelle part des variables est en dérive ? |
 
+![Dashboard en trafic normal](m7/dashboard-normal.png)
+
+![Dashboard pendant le drift](m7/dashboard-drift.png)
+
 ## 3. Alertes
 | Alerte | Condition (PromQL) | Sévérité | Runbook |
 |---|---|---|---|
@@ -41,7 +45,10 @@ Pendant : âge x0,6 et montant x2,5 ; 22 858 demandes, 0 erreur.
 18:08 : age PSI 0,884 et credit_amount PSI 0,333, soit 2/20.
 18:14:44 : notification ScoringDataDrift reçue.
 ScoringPositiveRateShift est resté inactif (écart proche du seuil de 10 points).
-Ré-entraînement non exécuté : Kubeflow Pipelines n'était pas déployé.
+Ré-entraînement (second essai, après remise en route de Kubeflow) : 7 002 demandes
+dérivées (1 erreur), age PSI 4,180 et credit_amount PSI 1,421, webhook CT HTTP 202.
+Run KFP 10bae8ba-748f-4d38-a436-9a18fbe3f610 : SUCCEEDED, nouveau @champion : version 17.
+Pas de mise en production automatique (CT_AUTO_RELEASE=0) ; canary GitOps ensuite (section 5).
 
 ## 5. Analyse du canary
 Exercice manuel : synchronisation Argo CD de scoring-prod suspendue puis rétablie. La révision
@@ -49,13 +56,22 @@ canary utilise la même image 2.1.5, avec une variable de test (CANARY_TEST), à
 Stable 00011 : 3042 requêtes ; canary 00012 : 332 requêtes. Erreurs 5xx : 0 % des deux côtés.
 P95 : 4,8 ms des deux côtés. PSI des scores : 0,099. Refus : 55,6 % (canary) contre 59,1 %.
 Décision : CONTINUE (tous les contrôles PASS). Promotion non appliquée.
-Détail : reports/m7/canary-analysis.md.
+Détail de cet exercice manuel : voir la PR #9.
+
+### Canary GitOps du modèle v17
+Image 2.1.6 (modèle v17) construite par la CI, déployée en staging puis à 10 % en production.
+Stable 00013 : 3585 requêtes ; canary 00014 : 349 requêtes. Erreurs 5xx : 0 %. P95 : 4,8 ms.
+Refus : 63,6 % (canary) contre 59,1 %. PSI des scores : 0,364 (max 0,25), FAIL.
+Décision : ROLLBACK, appliqué par GitOps (@champion revenu à la v16).
+Production remise ensuite sur l'image 2.1.5 (modèle v15) à 100 %.
+Commits : 5b646ed, d1c2533, 328fde3, 10b1005. Détail : reports/m7/canary-analysis.md.
 
 ## 6. Améliorations
 Ajuster les fenêtres de burn rate, automatiser le ré-entraînement, intégrer les labels réels
 retardés, créer des dashboards par équipe.
 
 ## 7. Limites
-Ré-entraînement non exécuté (Kubeflow Pipelines non déployé). Canary réalisé à la main et non
-par GitOps. Image Grafana changée à la main (13.2.3 au lieu de la variante distroless) pour que
-le contrôle du dashboard puisse s'exécuter. make check-m7 : 15/15.
+Après le rollback, le commit du modèle v17 (5b646ed) a été annulé (73e5578) : le staging sert
+l'image 2.1.7 avec le modèle v15, comme la production (2.1.5). Dans MLflow, @champion reste la
+v16. Image Grafana changée à la main (13.2.3 au lieu de la variante distroless).
+make check-m7 : 15/15.

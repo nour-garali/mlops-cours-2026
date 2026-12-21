@@ -1,30 +1,30 @@
 # Analyse du canary
 
-- Date : 2026-12-21T19:20:32+00:00 · fenêtre `5m` · ISVC `scoring-model` (namespace `scoring`)
+- Date : 2026-12-21T21:31:09+00:00 · fenêtre `5m` · ISVC `scoring-model` (namespace `scoring`)
 - Trafic canary : 10 %
-- **Décision : CONTINUE** → `uv run python -m pipelines.gitops canary 50`
+- **Décision : ROLLBACK** → `uv run python -m pipelines.gitops rollback`
 
 | Mesure | Stable | Canary |
 |---|---|---|
-| Révision | `scoring-model-predictor-00011` | `scoring-model-predictor-00012` |
-| model_version | 15 | 15 |
-| api_version | 2.1.5 | 2.1.5 |
+| Révision | `scoring-model-predictor-00013` | `scoring-model-predictor-00014` |
+| model_version | 15 | 17 |
+| api_version | 2.1.5 | 2.1.6 |
 | threshold | 0.3182 | 0.3182 |
-| requests | 3042 | 332 |
-| predictions | 3042 | 331 |
+| requests | 3585 | 349 |
+| predictions | 3585 | 349 |
 | error_rate | 0.000 | 0.000 |
 | p95_ms | 4.800 | 4.800 |
-| positive_rate | 0.591 | 0.556 |
-| mean_score | 0.411 | 0.398 |
+| positive_rate | 0.591 | 0.636 |
+| mean_score | 0.417 | 0.449 |
 
 | Garde-fou | Statut | Détail |
 |---|---|---|
 | observabilité | PASS | métriques du canary scrapées (up=1) |
-| volume | PASS | stable 3042 / canary 332 requêtes /predict (minimum 100) |
+| volume | PASS | stable 3585 / canary 349 requêtes /predict (minimum 100) |
 | erreurs | PASS | 5xx canary 0.00% (stable 0.00%, max 1.00%) |
 | latence | PASS | P95 canary 4.8 ms (stable 4.8 ms, max 30 ms) |
-| scores | PASS | PSI des scores canary/stable 0.099 (max 0.25) |
-| décisions | PASS | taux de décision positive canary 55.6% vs stable 59.1% (écart -3.5%, max ±10%) |
+| scores | FAIL | PSI des scores canary/stable 0.364 (max 0.25) |
+| décisions | PASS | taux de décision positive canary 63.6% vs stable 59.1% (écart +4.5%, max ±10%) |
 
 Requêtes PromQL :
 
