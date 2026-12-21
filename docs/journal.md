@@ -50,4 +50,5 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Fait :** alertes, drift (2/20), canary (CONTINUE), check-m7 15/15.
 - **Bloqué / appris :** Argo CD annulait le canary manuel ; Grafana distroless sans la commande test.
 - **Ensuite :** ré-entraînement réussi (champion v17, non déployé).
+- **Canary GitOps v17 :** ROLLBACK (PSI 0,364), production remise en 2.1.5.
 - **Prochaine étape :** relecture de la PR.

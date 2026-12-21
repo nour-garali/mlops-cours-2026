@@ -48,7 +48,7 @@ ScoringPositiveRateShift est resté inactif (écart proche du seuil de 10 points
 Ré-entraînement (second essai, après remise en route de Kubeflow) : 7 002 demandes
 dérivées (1 erreur), age PSI 4,180 et credit_amount PSI 1,421, webhook CT HTTP 202.
 Run KFP 10bae8ba-748f-4d38-a436-9a18fbe3f610 : SUCCEEDED, nouveau @champion : version 17.
-Mise en production désactivée (CT_AUTO_RELEASE=0) : la version 17 n'est pas déployée.
+Pas de mise en production automatique (CT_AUTO_RELEASE=0) ; canary GitOps ensuite (section 5).
 
 ## 5. Analyse du canary
 Exercice manuel : synchronisation Argo CD de scoring-prod suspendue puis rétablie. La révision
@@ -56,13 +56,21 @@ canary utilise la même image 2.1.5, avec une variable de test (CANARY_TEST), à
 Stable 00011 : 3042 requêtes ; canary 00012 : 332 requêtes. Erreurs 5xx : 0 % des deux côtés.
 P95 : 4,8 ms des deux côtés. PSI des scores : 0,099. Refus : 55,6 % (canary) contre 59,1 %.
 Décision : CONTINUE (tous les contrôles PASS). Promotion non appliquée.
-Détail : reports/m7/canary-analysis.md.
+Détail de cet exercice manuel : voir la PR #9.
+
+### Canary GitOps du modèle v17
+Image 2.1.6 (modèle v17) construite par la CI, déployée en staging puis à 10 % en production.
+Stable 00013 : 3585 requêtes ; canary 00014 : 349 requêtes. Erreurs 5xx : 0 %. P95 : 4,8 ms.
+Refus : 63,6 % (canary) contre 59,1 %. PSI des scores : 0,364 (max 0,25), FAIL.
+Décision : ROLLBACK, appliqué par GitOps (@champion revenu à la v16).
+Production remise ensuite sur l'image 2.1.5 (modèle v15) à 100 %.
+Commits : 5b646ed, d1c2533, 328fde3, 10b1005. Détail : reports/m7/canary-analysis.md.
 
 ## 6. Améliorations
 Ajuster les fenêtres de burn rate, automatiser le ré-entraînement, intégrer les labels réels
 retardés, créer des dashboards par équipe.
 
 ## 7. Limites
-La version 17 du modèle n'est pas déployée ni analysée en canary. Canary réalisé à la main et non
-par GitOps. Image Grafana changée à la main (13.2.3 au lieu de la variante distroless) pour que
-le contrôle du dashboard puisse s'exécuter. make check-m7 : 15/15.
+Le staging et packaging/model contiennent encore la v17, refusée en production. La production
+sert le modèle v15 alors que @champion est la v16. Image Grafana changée à la main (13.2.3 au
+lieu de la variante distroless).
