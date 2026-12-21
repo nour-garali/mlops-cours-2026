@@ -41,7 +41,10 @@ Pendant : âge x0,6 et montant x2,5 ; 22 858 demandes, 0 erreur.
 18:08 : age PSI 0,884 et credit_amount PSI 0,333, soit 2/20.
 18:14:44 : notification ScoringDataDrift reçue.
 ScoringPositiveRateShift est resté inactif (écart proche du seuil de 10 points).
-Ré-entraînement non exécuté : Kubeflow Pipelines n'était pas déployé.
+Ré-entraînement (second essai, après remise en route de Kubeflow) : 7 002 demandes
+dérivées (1 erreur), age PSI 4,180 et credit_amount PSI 1,421, webhook CT HTTP 202.
+Run KFP 10bae8ba-748f-4d38-a436-9a18fbe3f610 : SUCCEEDED, nouveau @champion : version 17.
+Mise en production désactivée (CT_AUTO_RELEASE=0) : la version 17 n'est pas déployée.
 
 ## 5. Analyse du canary
 Exercice manuel : synchronisation Argo CD de scoring-prod suspendue puis rétablie. La révision
@@ -56,6 +59,6 @@ Ajuster les fenêtres de burn rate, automatiser le ré-entraînement, intégrer 
 retardés, créer des dashboards par équipe.
 
 ## 7. Limites
-Ré-entraînement non exécuté (Kubeflow Pipelines non déployé). Canary réalisé à la main et non
+La version 17 du modèle n'est pas déployée ni analysée en canary. Canary réalisé à la main et non
 par GitOps. Image Grafana changée à la main (13.2.3 au lieu de la variante distroless) pour que
 le contrôle du dashboard puisse s'exécuter. make check-m7 : 15/15.
